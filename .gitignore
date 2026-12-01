@@ -1,0 +1,4 @@
+/target/
+/.idea/
+/nbproject/private/
+/src/main/resources/rutapedidos.properties

@@ -1,0 +1,175 @@
+RUTAPEDIDOS WEB - VERSION 1.0.0
+================================
+
+Proyecto Maven WAR para Apache NetBeans + Apache Tomcat 10.1 + Java 17.
+Interfaz JSP, CSS adaptable y JavaScript moderno. Backend Java Servlet,
+Firebase Authentication y Microsoft SQL Server hospedado en Somee.
+
+IMPORTANTE: Este ZIP es un proyecto fuente, no un servidor instalado.
+Esta version contiene la contrasena de Somee proporcionada expresamente
+por el propietario para ejecutar el proyecto de manera local.
+NO publique el ZIP ni suba src/main/resources/rutapedidos.properties a Git.
+Se requiere NetBeans, Java 17+
+y Tomcat 10.1 previamente configurados. Maven gestiona automaticamente
+las dependencias JDBC de SQL Server, Gson y Firebase Admin SDK.
+ NOTA: La cuenta Somee MS SQL solo aloja la BASE DE DATOS; para publicar
+ esta aplicacion web en Internet tambien necesita hosting Java/Tomcat.
+
+1) INICIO EN NETBEANS
+--------------------
+ a. Extraiga el ZIP sin modificar su estructura.
+ b. Abra Apache NetBeans -> Archivo -> Abrir proyecto.
+ c. Elija la carpeta RutaPedidosWeb, que contiene pom.xml.
+ d. Seleccione el servidor Apache Tomcat 10.1. Tomcat 9 NO es compatible
+    con este proyecto, pues se utiliza Jakarta Servlet 6 y JSP.
+ e. Compruebe que Java 17 o superior sea el JDK del proyecto.
+    Se recomienda Java 21 LTS para ejecutar Tomcat y JDBC.
+ f. Haga clic derecho en el proyecto -> Clean and Build antes de Run.
+    Compruebe que el controlador mssql-jdbc se descargue con Maven.
+
+ SI APARECE "No suitable driver found for jdbc:sqlserver":
+  - NO es un error de correo o contrasena de Firebase.
+  - El programa no ha encontrado un controlador SQL Server disponible.
+  - Detenga Tomcat. Ejecute Clean and Build y vuelva a iniciar el proyecto.
+  - Compruebe que exista el archivo mssql-jdbc-12.10.2.jre11.jar en
+    target/RutaPedidosWeb/WEB-INF/lib/ o en el WAR, WEB-INF/lib/.
+  - La clase Db.java registra ahora el controlador de forma explicita.
+  - En /api/health, jdbcDriverAvailable debe ser true. Si sigue false,
+    significa que el JAR JDBC no esta desplegado con el proyecto.
+  - Las advertencias o errores de otros proyectos de Tomcat (por ejemplo,
+    VacunacionBlockchain) no son fallos propios de RutaPedidos.
+
+2) CONEXION SQL SERVER YA INCLUIDA (SOLO DESARROLLO LOCAL)
+----------------------------------------------------------
+ El servidor de Somee ya esta indicado en:
+   src/main/resources/rutapedidos.properties
+
+   Servidor: RutaPedidosDB.mssql.somee.com:1433
+   Base de datos: RutaPedidosDB
+   Usuario SQL: romanJMC_SQLLogin_1
+
+ La contrasena que proporciono el usuario esta incluida en ese archivo.
+ NO necesita crear una variable de entorno para ejecutar en su PC,
+ siempre que Somee no haya cambiado o desactivado esa credencial.
+ Por seguridad, antes de publicar debera eliminar la clave del archivo y
+ usar la variable RUTAPEDIDOS_DB_PASSWORD o la propiedad JVM:
+
+   -Drutapedidos.db.password=SU_CLAVE_SQL_PRIVADA
+
+ La variable de entorno tiene prioridad sobre el valor del archivo.
+ Si ya tiene una variable RUTAPEDIDOS_DB_PASSWORD guardada en Windows,
+ esta sustituira la contrasena incluida. Si la variable antigua es
+ incorrecta, actualicela o eliminela antes de iniciar NetBeans.
+
+ METODO OPCIONAL PARA CAMBIAR LA CLAVE EN WINDOWS:
+  1. En el buscador de Inicio, busque "Editar las variables de entorno
+     de tu cuenta" y abra esa ventana.
+  2. En Variables de usuario, pulse Nueva.
+  3. Nombre: RUTAPEDIDOS_DB_PASSWORD
+  4. Valor: su contrasena PRIVADA vigente de Somee.
+  5. Guarde, cierre NetBeans por completo y vuelvalo a abrir; reinicie
+     Tomcat y vuelva a ejecutar RutaPedidosWeb.
+  6. Abra la ruta /api/health en la MISMA direccion de su aplicacion:
+     debe indicar "databaseConfigured": true.
+
+ RECOMENDACION DE SEGURIDAD: Al terminar las pruebas, cambie la contrasena
+ SQL en Somee y use la nueva a traves de una variable privada, porque
+ la clave anterior se compartio en una conversacion y en este ZIP.
+
+3) FIREBASE AUTHENTICATION
+-------------------------
+ La configuracion PUBLICA de Firebase ya esta cargada:
+   Proyecto: rutapedidos-628f9
+   Inicio de sesion: correo y contrasena
+   Propietario: usuario con UID registrado previamente en Firebase
+
+ No se necesita archivo google-services.json para la web.
+ En el navegador se importa el SDK oficial de Firebase Authentication.
+ En el servidor se incluye firebase-admin mediante Maven. Cuando existe
+ GOOGLE_APPLICATION_CREDENTIALS apuntando a un JSON privado de cuenta
+ de servicio, se usa Firebase Admin SDK; de lo contrario, el servidor
+ verifica los tokens mediante Firebase Identity Toolkit y puede crear
+ usuarios desde el panel administrativo por ese mismo servicio.
+
+ Si la API key de Firebase estuviera restringida a Android, registre
+ una aplicacion de tipo Web en el MISMO proyecto Firebase y actualice
+ los tres parametros PUBLICOS firebase.apiKey, firebase.authDomain y
+ firebase.projectId en rutapedidos.properties.
+
+ Si una inscripcion fallaba despues de crear la cuenta Firebase por falta
+ de conexion SQL, NO elimine esa cuenta: configure primero SQL, regrese
+ a "Crear cuenta" y repita correo/clave. La aplicacion intentara iniciar
+ sesion en la cuenta Firebase existente y completar su registro SQL.
+
+4) BASE DE DATOS
+----------------
+ Su instancia SQL Server Somee ya tiene siete tablas, verificadas por
+ la captura del usuario: users, customers, products, orders, order_lines,
+ stock_movements y audit. El script original de estructura se adjunta
+ en database/RutaPedidosDB_Somee.sql para consulta o instalacion nueva.
+ NO vuelva a ejecutar scripts destructivos sobre tablas que contengan
+ informacion real.
+
+ Al iniciar con el correo Firebase del PROPIETARIO, la web crea su perfil
+ SQL inicial si no existia. No crea vendedores, clientes ni pedidos
+ ficticios. Opcionalmente, en Productos se puede importar un catalogo
+ ilustrativo de 26 productos con sus fotos Android. PRECIOS y EXISTENCIAS
+ son referencias iniciales: revise y ajuste antes de usar comercialmente.
+
+5) FUNCIONALIDAD
+----------------
+ - Acceso con correo o usuario y contrasena usando Firebase.
+ - Registro inmediato de vendedores (clave minima de 8 caracteres).
+ - Recuperacion de contrasena por correo, requiere Internet.
+ - Administracion de vendedores, rol y estado de acceso.
+ - CRUD de clientes con ubicacion, telefono y permisos por propietario.
+ - CRUD de productos, imagen de catalogo y foto propia comprimida.
+ - Inventario y ajustes protegidos por permisos.
+ - Pedidos con 1 a 12 productos, comprobacion de stock, precios en
+   centavos y transaccion SQL unica (todo o nada).
+ - Entrega y anulacion; anular devuelve el inventario solo una vez.
+ - Reportes sin pedidos anulados (datos reales de SQL Server).
+ - Auditoria y enlaces de rutas hacia Google Maps.
+ - Panel moderno responsive para computadora, tableta y movil.
+
+6) SINCRONIZACION CON ANDROID: ACLARACION ESENCIAL
+--------------------------------------------------
+ Todos los navegadores de esta version WEB utilizan la misma base Somee.
+ PERO la version Android previamente entregada todavia usa Firestore
+ para la informacion comercial. Para compartir clientes, productos y
+ pedidos automaticamente ENTRE Android y esta web, tambien se debe
+ modificar la app Android para consumir esta API Java centralizada,
+ o desarrollar un proceso de migracion/sincronizacion controlada.
+ Firebase Authentication si es el mismo proyecto para ambas versiones.
+ No confunda la sincronizacion de cuentas con la de productos/pedidos.
+
+7) PUNTOS DE PRODUCCION Y LIMITACIONES
+--------------------------------------
+ - Use HTTPS en Tomcat. No publique contrasenas en el repositorio.
+ - Valide conectividad externa al puerto 1433 en la red del servidor.
+ - El plan gratis Somee tiene capacidad limitada; evite subir cientos
+   de fotografias grandes a SQL Server.
+ - El navegador requiere Internet para Firebase, mapas, fuentes e iconos.
+ - No se incluyen datos de Firestore migrados automaticamente: requieren
+   una exportacion real y verificacion para no duplicar registros.
+ - Este paquete no ha podido probarse contra la instancia Somee desde
+   este entorno. No se ha podido compilar completamente aqui porque
+   el entorno no ha logrado descargar las dependencias Maven Central.
+ - Si Maven muestra errores de descarga, revise la conexion a Internet,
+   el proxy/firewall y vuelva a ejecutar Clean and Build en NetBeans.
+
+8) ARCHIVOS IMPORTANTES
+-----------------------
+ pom.xml                          Proyecto Maven WAR + librerias.
+ src/main/webapp/index.jsp        Interfaz JSP principal.
+ src/main/webapp/assets/css/      Diseno visual adaptable.
+ src/main/webapp/assets/js/       Firebase web y vistas interactivas.
+ src/main/webapp/assets/catalog/  26 fotografias del catalogo Android.
+ src/main/java/                   API segura, Firebase, JDBC y negocio.
+ src/main/resources/              Configuracion y credencial SQL de desarrollo.
+ database/                        Script SQL Server original.
+
+NOTA: Ninguna aplicacion que dependa de redes, claves externas y un
+servidor no configurado puede garantizar ejecucion sin errores en toda
+computadora. Este paquete se entrega con verificaciones estaticas,
+pero necesita la configuracion de servidor y credenciales indicada.
